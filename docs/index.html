@@ -281,7 +281,7 @@ function check(text, c, today) {
   const total = recs.length - 1;
   for (let i = 1; i < recs.length; i++) {
     const r = recs[i]; rows++;
-    if (r.f.length !== hdr.length) { c.add('ROW_SHAPE', r.line, 'This row has ' + r.f.length + ' fields but the header has ' + hdr.length + '. A comma or quote may be unescaped.'); continue; }
+    if (r.f.length !== hdr.length) { c.add('ROW_SHAPE', r.line, 'This row has ' + r.f.length + ' fields but the header has ' + hdr.length + '. A comma or quote may be unescaped.'); if (has('member_id') && (r.f[col.member_id] || '').trim()) members.add(r.f[col.member_id].trim()); continue; }
     const mid = get(r, 'member_id'); if (!mid) c.add('MEMBER_MISSING', r.line, 'Row has no member ID.'); else members.add(mid);
     if (has('dob')) { const v = get(r, 'dob'); if (!v) c.add('DOB_MISSING', r.line, 'Member ' + (mid || '(no id)') + ' has no date of birth.'); else dateCol(r, 'dob', 'Birth date'); }
     if (has('gender')) { const g = get(r, 'gender').toUpperCase(); if (g && !['M', 'F', 'U', 'MALE', 'FEMALE', 'UNKNOWN', 'X', 'O'].includes(g)) c.add('GENDER_BAD', r.line, 'Sex value "' + get(r, 'gender') + '".'); }
