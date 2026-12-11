@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intake check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+ --paper:#E9F0E4;--sheet:#FFFFFF;--ink:#10261B;--ink2:#47604F;--ink3:#82968A;--rule:#D6E1D2;--rule2:#EEF4EA;
+ --lime:#D7F34F;--lime-d:#C5E439;--lime-soft:#F2FBC4;--forest:#0F2A1D;--link:#1D6B44;
+ --bad:#9B2A17;--bad-bg:#FFDDD3;--bad-ln:#F5B5A5;--coral:#FF8F76;
+ --warn:#7A5600;--warn-bg:#FFF1BD;--warn-ln:#EBD488;
+ --info:#566275;--info-bg:#E6EBE3;
+ --good:#17653F;
+ --disp:"Bricolage Grotesque","Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--link)}
+.top{max-width:1280px;margin:0 auto;padding:22px 32px;display:flex;align-items:center;justify-content:space-between}
+.brand{font:600 20px var(--disp);letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.mark{width:28px;height:28px;border-radius:9px;background:var(--lime);position:relative}
+.mark::after{content:"";position:absolute;left:7px;top:8px;width:14px;height:2px;background:var(--forest);box-shadow:0 5px 0 var(--forest),0 10px 0 var(--forest);border-radius:2px}
+.mode{font-size:13px;color:var(--ink2);background:rgba(255,255,255,.6);border:1px solid var(--rule);border-radius:99px;padding:5px 12px}
+main{max-width:1280px;margin:0 auto;padding:8px 32px 88px}
+
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:48px;align-items:center;margin:28px 0 8px}
+@media(max-width:1020px){.hero{grid-template-columns:1fr}.preview{display:none}}
+h1{font:600 clamp(38px,5.4vw,64px)/1.02 var(--disp);letter-spacing:-.035em;margin:0 0 18px;text-wrap:balance}
+.lede{font:400 18px/1.55 var(--sans);color:var(--ink2);margin:0;max-width:52ch}
+.intake{margin-top:30px;background:var(--sheet);border-radius:28px;box-shadow:0 24px 48px -28px rgba(16,38,27,.35)}
+.drop{padding:24px 26px;border-radius:28px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;transition:background .15s}
+.drop.on{background:var(--lime-soft)}
+.drop .big{font:600 19px var(--disp);letter-spacing:-.01em}.drop .small{color:var(--ink2);font-size:14px}
+.sp{flex:1}
+button,.btn{font:500 14px var(--sans);border-radius:99px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);padding:10px 18px;cursor:pointer;transition:background .12s,border-color .12s,transform .12s}
+button:hover{background:var(--rule2)}button:active{transform:scale(.98)}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--forest);outline-offset:2px}
+button.primary{background:var(--lime);color:var(--forest);border-color:var(--lime);font-weight:600}button.primary:hover{background:var(--lime-d)}
+.samples{border-top:1px solid var(--rule2);padding:14px 26px;display:flex;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--ink2);align-items:center}
+.samples button{background:var(--rule2);border:0;padding:6px 14px;font-size:13px}.samples button:hover{background:var(--lime-soft)}
+.paste{border-top:1px solid var(--rule2)}
+.paste summary{padding:14px 26px;font-size:14px;color:var(--ink2);cursor:pointer}
+.paste textarea{display:block;width:calc(100% - 52px);margin:0 26px 16px;height:150px;border:1px solid var(--rule);border-radius:16px;padding:12px 14px;font:12px/1.5 var(--mono);color:var(--ink);background:var(--paper);resize:vertical}
+.fine{font-size:13px;color:var(--ink2);margin:14px 6px 0}
+
+/* hero preview: the product itself */
+.preview{position:relative;height:430px}
+.pc{position:absolute;background:var(--sheet);border-radius:28px;box-shadow:0 30px 60px -30px rgba(16,38,27,.45)}
+.pc.a{left:0;top:30px;width:92%;padding:18px 0 8px;transform:rotate(-1.5deg)}
+.pc .pl{display:flex;font:12px/1.9 var(--mono);padding-right:14px;white-space:nowrap}.pc .pl .n{width:44px;text-align:right;padding-right:12px;color:var(--ink3)}
+.pc .pl.bad{background:var(--bad-bg);box-shadow:inset 3px 0 0 #D9503A;font-weight:500}
+.pc .pn{margin:6px 14px 8px 58px;background:#FFF7F4;border:1px solid var(--bad-ln);border-radius:14px;padding:8px 12px;font-size:12.5px;color:#5A1A10;line-height:1.45}
+.pc.b{right:0;bottom:6px;width:210px;background:var(--forest);color:#fff;padding:18px 20px;transform:rotate(2deg)}
+.pc.b .k{font-size:12px;color:#9FB8A8}.pc.b .v{font:600 44px/1 var(--disp);color:var(--coral);letter-spacing:-.03em;margin:6px 0 2px}.pc.b .d{font-size:12.5px;color:#C7D8CD}
+.pc.c{left:16px;bottom:0;width:170px;background:var(--lime);padding:14px 18px;transform:rotate(-2.5deg)}
+.pc.c .k{font-size:12px;color:#3C4C12}.pc.c .v{font:600 26px/1.1 var(--disp);color:var(--forest);letter-spacing:-.02em;margin-top:4px}
+
+#res{display:none}
+.verdict{display:flex;gap:20px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin:14px 0 22px}
+.verdict h2{font:600 clamp(30px,4vw,48px)/1.05 var(--disp);letter-spacing:-.03em;margin:0;max-width:22ch;text-wrap:balance}
+.verdict h2.no{color:var(--forest)}.verdict h2.yes{color:var(--good)}
+.meta{color:var(--ink2);font-size:15px;margin-top:10px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px}
+@media(max-width:760px){.tiles{grid-template-columns:1fr}}
+.tile{border-radius:28px;padding:22px 24px;display:flex;gap:18px;align-items:center;min-height:130px}
+.tile .k{font-size:13px;opacity:.8}.tile .v{font:600 clamp(40px,4.4vw,56px)/1 var(--disp);letter-spacing:-.04em;margin:6px 0 4px}.tile .d{font-size:13px;opacity:.8}
+.tile.lime{background:var(--lime);color:var(--forest)}.tile.dark{background:var(--forest);color:#fff}.tile.dark .v{color:var(--coral)}.tile.white{background:var(--sheet)}
+.ring{flex:none;width:84px;height:84px}.ring .t{stroke:rgba(15,42,29,.14)}.ring .f{stroke:var(--forest);stroke-linecap:round;transition:stroke-dashoffset .9s cubic-bezier(.2,.7,.2,1)}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:24px;align-items:start}
+@media(max-width:1020px){.work{grid-template-columns:1fr}}
+.doc{background:var(--sheet);border-radius:28px;overflow:hidden;box-shadow:0 24px 48px -32px rgba(16,38,27,.35)}
+.dochead{display:flex;align-items:center;gap:14px;padding:16px 22px;border-bottom:1px solid var(--rule2);flex-wrap:wrap}
+.dochead .t{font:600 15px var(--disp)}.dochead .s{font-size:13px;color:var(--ink3)}
+.tog{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);cursor:pointer;user-select:none}
+.tog input{accent-color:var(--forest);width:16px;height:16px}
+.lines{font:12.5px/1.75 var(--mono);padding:10px 0;max-height:78vh;overflow:auto}
+.ln{display:flex;position:relative;padding-right:16px}
+.ln .n{flex:none;width:56px;text-align:right;padding-right:14px;color:var(--ink3);user-select:none;font-size:11.5px}
+.ln .c{white-space:pre;color:var(--ink)}
+.ln .c .id{font-weight:500}.ln .c .sep{color:#B5C4BA}.ln .c .end{color:#C9D5CD}
+.ln.dim .c{color:var(--ink2)}
+.ln.bad,.ln.warn,.ln.info{background-size:0% 100%;background-repeat:no-repeat}
+.ln.bad .c,.ln.warn .c,.ln.info .c{font-weight:500}
+.ln.bad{background-image:linear-gradient(var(--bad-bg),var(--bad-bg));box-shadow:inset 4px 0 0 #E0583F}
+.ln.warn{background-image:linear-gradient(var(--warn-bg),var(--warn-bg));box-shadow:inset 4px 0 0 #D9A92B}
+.ln.info{background-image:linear-gradient(var(--info-bg),var(--info-bg));box-shadow:inset 4px 0 0 var(--ink3)}
+.ln.sweep{background-size:100% 100%;transition:background-size .5s cubic-bezier(.2,.7,.2,1)}
+.ln.flash{animation:flash 1.4s}
+@keyframes flash{0%,40%{outline:2px solid var(--forest);outline-offset:-2px}100%{outline:2px solid transparent}}
+.note{margin:3px 18px 12px 70px;padding:12px 16px;border-radius:18px;font:14px/1.5 var(--sans);border:1px solid;max-width:660px}
+.note.bad{background:#FFF7F4;border-color:var(--bad-ln);color:#5A1A10}.note.warn{background:#FFFBEB;border-color:var(--warn-ln);color:#4F3800}.note.info{background:#F5F8F3;border-color:var(--rule);color:#33443A}
+.note b{font-weight:600}.note .fx{display:block;margin-top:4px;font-size:13px;opacity:.85}
+.gap{margin:4px 0;padding:2px 0 2px 70px;color:var(--ink3);font:12px var(--mono)}
+
+.side{position:sticky;top:16px;display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - 32px);overflow:auto;padding:2px}
+@media(max-width:1020px){.side{position:static;max-height:none}}
+.panel{background:var(--sheet);border-radius:28px;padding:22px}
+.panel h3{font:600 19px var(--disp);letter-spacing:-.02em;margin:0 0 4px}.panel p.sub{margin:0 0 12px;font-size:13px;color:var(--ink3)}
+.fixrow{display:flex;gap:12px;padding:13px 0;border-top:1px solid var(--rule2);cursor:pointer;text-align:left;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;border-radius:0;font:inherit}
+.fixrow:first-of-type{border-top:0}.fixrow:hover{background:none}.fixrow:hover .ft{color:var(--link)}
+.chip{flex:none;min-width:28px;height:24px;padding:0 8px;border-radius:99px;font:600 12px/24px var(--sans);text-align:center}
+.chip.bad{background:var(--bad-bg);color:var(--bad)}.chip.warn{background:var(--warn-bg);color:var(--warn)}.chip.info{background:var(--info-bg);color:var(--info)}
+.ft{font:600 14px/1.35 var(--sans)}.fh{font-size:13px;color:var(--ink2);margin-top:3px}
+.allgood{padding:10px 0;color:var(--good);font:600 18px var(--disp)}
+textarea.msg{width:100%;height:250px;border:1px solid var(--rule);border-radius:18px;padding:14px 16px;font:13.5px/1.6 var(--sans);color:var(--ink);background:var(--paper);resize:vertical}
+.field{width:100%;margin-bottom:10px;border:1px solid var(--rule);border-radius:99px;padding:10px 16px;font:14px var(--sans);background:var(--paper)}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+@media(max-width:600px){.note{margin-left:12px}.gap{padding-left:16px}.ln .n{width:40px}.top,main{padding-left:18px;padding-right:18px}}
+.checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px}
+.checks div{background:rgba(255,255,255,.55);border-radius:24px;padding:20px 22px}
+.checks h3{font:600 17px var(--disp);letter-spacing:-.01em;margin:0 0 6px}.checks p{margin:0;color:var(--ink2);font-size:14px}
+@media(max-width:760px){.checks{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.ln.sweep{background-size:100% 100%}html{scroll-behavior:auto}}
+</style></head><body>
+<div class="top"><div class="brand"><span class="mark" aria-hidden="true"></span>Intake check</div><div class="mode" id="mode">Runs in your browser</div></div>
+<main>
+<section id="start">
+ <div class="hero">
+  <div>
+   <h1>Know if a claims file will load before you load it</h1>
+   <p class="lede">Drop in a health plan's claims or enrollment file, in X12 (837, 834), CSV, tab or pipe-delimited format. Every problem is marked on the exact line it sits on, and a note to the plan's data team is written for you.</p>
+   <div class="intake">
+    <div class="drop" id="drop"><div><div class="big">Drop a file here</div><div class="small">X12 837 or 834, CSV, TSV or pipe-delimited</div></div><div class="sp"></div><input type="file" id="file" hidden accept=".x12,.edi,.txt,.837,.834,.csv,.tsv,.psv,.dat,.xlsx,.pdf"><button class="primary" id="pick">Choose file</button></div>
+    <div class="samples">Try a sample:<button id="s1">837 claims with errors</button><button id="s2">834 enrollment with errors</button><button id="s3">837 claims, clean</button><button id="s4">Messy CSV claims</button><button id="s5">Pipe-delimited enrollment</button></div>
+    <details class="paste"><summary>Paste file text instead</summary><textarea id="txt" spellcheck="false" placeholder="ISA*00*..."></textarea><div style="padding:0 26px 18px"><button id="run">Check pasted text</button></div></details>
+   </div>
+   <div id="err" role="alert" style="display:none;margin-top:14px;background:#FFDDD3;color:#5A1A10;border-radius:18px;padding:14px 18px;font-size:14px"></div>
+   <p class="fine">Samples are synthetic. Your file is checked in your browser and never leaves your computer.</p>
+  </div>
+  <div class="preview" aria-hidden="true">
+   <div class="pc a">
+    <div class="pl"><span class="n">7</span><span>HL*1**20*1~</span></div>
+    <div class="pl bad"><span class="n">8</span><span>NM1*85*2*CLINIC GROUP*****XX*1234567890~</span></div>
+    <div class="pn"><b>Provider NPI fails the check digit.</b> This number is not a valid NPI. Send real 10-digit NPIs.</div>
+    <div class="pl"><span class="n">9</span><span>HL*2*1*22*0~</span></div>
+    <div class="pl"><span class="n">10</span><span>SBR*P*18*******CI~</span></div>
+    <div class="pl bad"><span class="n">25</span><span>HI*ABK:250.00~</span></div>
+    <div class="pn"><b>Diagnosis is not valid ICD-10.</b> Send codes without the decimal point.</div>
+   </div>
+   <div class="pc b"><div class="k">Blocking problems</div><div class="v">8</div><div class="d">across 7 areas</div></div>
+   <div class="pc c"><div class="k">Clean lines</div><div class="v">92%</div></div>
+  </div>
+ </div>
+ <div class="checks"><div><h3>The file is intact</h3><p>Segment counts and control numbers match, so nothing was cut off or edited in transit.</p></div><div><h3>The codes are real</h3><p>Provider IDs pass their check digit, and diagnosis, procedure and date fields are valid.</p></div><div><h3>The totals add up</h3><p>Each claim equals its lines, and each member has one clean coverage record.</p></div></div>
+</section>
+
+<section id="res">
+ <div class="verdict"><div><h2 id="vt"></h2><div class="meta" id="vm"></div></div><button class="again" id="again">Check another file</button></div>
+ <div class="tiles" id="tiles"></div>
+ <div class="work">
+  <div class="doc"><div class="dochead"><span class="t" id="dn">File</span><span class="s" id="ds"></span><label class="tog"><input type="checkbox" id="only"> Show only problem lines</label></div><div class="lines" id="lines" tabindex="0" aria-label="File contents with problems marked"></div></div>
+  <aside class="side">
+   <div class="panel"><h3>What to fix</h3><p class="sub">Select an item to jump to its first line.</p><div id="fixes"></div></div>
+   <div class="panel"><h3>Note to the data team</h3><p class="sub">Edit before you send.</p><input id="plan" class="field" placeholder="Plan name (optional)" aria-label="Plan name"><textarea class="msg" id="msg" aria-label="Note to the data team"></textarea><div class="row"><button class="primary" id="copy">Copy note</button><button id="dl">Download report</button></div></div>
+  </aside>
+ </div>
+</section>
+</main>
+<script>const __m={};
+(function(){const module={exports:{}};'use strict';
+// Minimal X12 reader: finds separators from the fixed-width ISA segment and splits into segments.
+function parse(text) {
+  const raw = String(text).replace(/^﻿/, '');
+  const start = raw.indexOf('ISA');
+  if (start < 0) return { error: 'No ISA segment found. This does not look like an X12 file.' };
+  const isa = raw.slice(start, start + 106);
+  if (isa.length < 106) return { error: 'ISA segment is shorter than the required 106 characters.' };
+  const el = isa[3], comp = isa[104], term = isa[105];
+  const body = raw.slice(start);
+  const parts = body.split(term).map(s => s.replace(/^[\r\n\s]+/, '').replace(/[\r\n]+$/, '')).filter(s => s.length);
+  const segs = parts.map((s, i) => { const f = s.split(el); return { id: f[0], f, idx: i + 1, text: s }; });
+  return { el, comp, term, segs };
+}
+const el = (seg, n) => (seg && seg.f[n] !== undefined ? seg.f[n] : '');
+function validDate8(s) {
+  if (!/^\d{8}$/.test(s)) return false;
+  const y = +s.slice(0, 4), m = +s.slice(4, 6), d = +s.slice(6, 8);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  return y >= 1880 && dt.getUTCFullYear() === y && dt.getUTCMonth() === m - 1 && dt.getUTCDate() === d;
+}
+function npiValid(n) {
+  if (!/^\d{10}$/.test(n)) return false;
+  const s = '80840' + n; let sum = 0, alt = false;
+  for (let i = s.length - 1; i >= 0; i--) { let d = +s[i]; if (alt) { d *= 2; if (d > 9) d -= 9; } sum += d; alt = !alt; }
+  return sum % 10 === 0;
+}
+const icd10 = c => /^[A-TV-Z][0-9][0-9AB]([0-9A-TV-Z]{0,4})$/.test(c);
+module.exports = { parse, el, validDate8, npiValid, icd10 };
+
+__m.x12=module.exports;})();
+(function(){const module={exports:{}};const require=function(n){return __m.x12};'use strict';
+// Checks CSV / TSV / pipe / semicolon claims and enrollment files. Column names are matched loosely.
+const { npiValid, icd10 } = require('./x12');
+
+const SYN = {
+  member_id: 'memberid member memid subscriberid patientid memberno membernumber mbrid insuredid memberidnumber',
+  dob: 'dob birthdate dateofbirth memberdob birthdt',
+  gender: 'gender sex membergender',
+  claim_id: 'claimid claimnumber claimno clmid icn dcn claimnum claim',
+  service_date: 'servicedate dos dateofservice fromdate servicefromdate svcdate servicedt',
+  paid_date: 'paiddate paymentdate paiddt checkdate processeddate',
+  dx_code: 'dx dxcode diagnosis diagnosiscode primarydx dx1 icd10 icdcode diagcode icd10code',
+  proc_code: 'proccode procedurecode cpt cptcode hcpcs procedure cpthcpcs hcpcscode',
+  billed_amt: 'billedamount chargeamount billedamt charge charges billed',
+  allowed_amt: 'allowedamount allowedamt allowed',
+  paid_amt: 'paidamount paidamt paid paymentamount',
+  provider_npi: 'npi providernpi renderingnpi billingnpi rendprovnpi',
+  plan_id: 'planid plan productid product planname lob plancode',
+  zip: 'zip zipcode postalcode memberzip',
+  coverage_start: 'coveragestart effectivedate effdate startdate coveragestartdate effectivedt coverageeffectivedate',
+  coverage_end: 'coverageend termdate enddate termination coverageenddate termdt coverageterminationdate',
+};
+const MAP = {}; Object.entries(SYN).forEach(([k, v]) => v.split(' ').forEach(w => MAP[w] = k));
+const norm = h => String(h).toLowerCase().replace(/[^a-z0-9]/g, '');
+
+function detectDelim(lines) {
+  let best = ',', score = 0;
+  for (const d of [',', '\t', '|', ';']) {
+    const counts = lines.slice(0, 25).map(l => l.split(d).length);
+    const mode = counts.sort((a, b) => a - b)[Math.floor(counts.length / 2)];
+    const same = counts.filter(c => c === mode).length / counts.length;
+    const sc = mode > 1 ? same * Math.min(mode, 30) : 0;
+    if (sc > score) { score = sc; best = d; }
+  }
+  return best;
+}
+// Quote-aware record parser. Returns records with the physical line each one starts on.
+function records(text, delim) {
+  const out = []; let f = [], cur = '', q = false, line = 1, start = 1;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else { if (ch === '\n') line++; cur += ch; } continue; }
+    if (ch === '"' && cur === '') { q = true; continue; }
+    if (ch === delim) { f.push(cur); cur = ''; continue; }
+    if (ch === '\r') continue;
+    if (ch === '\n') { f.push(cur); if (!(f.length === 1 && f[0].trim() === '')) out.push({ f, line: start }); f = []; cur = ''; line++; start = line; continue; }
+    cur += ch;
+  }
+  if (cur !== '' || f.length) { f.push(cur); if (!(f.length === 1 && f[0].trim() === '')) out.push({ f, line: start }); }
+  return out;
+}
+function parseDate(s) {
+  s = String(s).trim(); let y, m, d, fmt, mt;
+  if ((mt = /^(\d{4})-(\d{1,2})-(\d{1,2})(?:[T ].*)?$/.exec(s))) { y = +mt[1]; m = +mt[2]; d = +mt[3]; fmt = 'YYYY-MM-DD'; }
+  else if ((mt = /^(\d{4})(\d{2})(\d{2})$/.exec(s))) { y = +mt[1]; m = +mt[2]; d = +mt[3]; fmt = 'YYYYMMDD'; }
+  else if ((mt = /^(\d{4})\/(\d{1,2})\/(\d{1,2})$/.exec(s))) { y = +mt[1]; m = +mt[2]; d = +mt[3]; fmt = 'YYYY/MM/DD'; }
+  else if ((mt = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s))) { m = +mt[1]; d = +mt[2]; y = +mt[3]; fmt = 'MM/DD/YYYY'; }
+  else if ((mt = /^(\d{1,2})\/(\d{1,2})\/(\d{2})$/.exec(s))) { m = +mt[1]; d = +mt[2]; y = +mt[3]; y += y <= 30 ? 2000 : 1900; fmt = 'MM/DD/YY'; }
+  else return null;
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (y < 1880 || dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null;
+  return { ymd: String(y).padStart(4, '0') + String(m).padStart(2, '0') + String(d).padStart(2, '0'), fmt };
+}
+const money = s => { const t = String(s).replace(/[$,\s]/g, '').replace(/^\((.*)\)$/, '-$1'); return /^-?\d+(\.\d+)?$/.test(t) ? parseFloat(t) : NaN; };
+
+function check(text, c, today) {
+  const rawLines = text.replace(/\r/g, '').split('\n');
+  const delim = detectDelim(rawLines.filter(l => l.trim()));
+  const recs = records(text, delim);
+  if (recs.length < 2) return { error: 'The file has a header but no data rows, or it is not a delimited table.' };
+  const hdr = recs[0].f.map(h => h.trim());
+  const col = {}; const fuzzy = n => (/dob|birth/.test(n) ? 'dob' : /npi$/.test(n) ? 'provider_npi' : /^(member|subscriber|patient)(id|no|num)/.test(n) ? 'member_id' : /(effective|eff)(date|dt)?$/.test(n) ? 'coverage_start' : /(term|termination)(date|dt)?$/.test(n) ? 'coverage_end' : undefined);
+  hdr.forEach((h, i) => { const k = MAP[norm(h)] || fuzzy(norm(h)); if (k && col[k] === undefined) col[k] = i; });
+  const has = k => col[k] !== undefined;
+  const claims = has('claim_id') || has('proc_code') || has('dx_code');
+  const enroll = !claims && has('coverage_start');
+  if (!claims && !enroll) return { error: 'Could not tell what kind of file this is. Columns found: ' + hdr.join(', ') + '. A claims file needs columns like claim id, diagnosis and procedure. An enrollment file needs member id and coverage start date.' };
+  const hdrRec = recs[0];
+  const miss = (k, label, sev) => { if (!has(k)) c.add('COL_MISSING', hdrRec.line, 'No column found for ' + label + '. Columns found: ' + hdr.join(', ') + '.', '', sev); };
+  if (claims) {
+    miss('member_id', 'member ID', 'blocker'); miss('claim_id', 'claim ID', 'blocker'); miss('service_date', 'service date', 'blocker'); miss('dx_code', 'diagnosis code', 'blocker'); miss('proc_code', 'procedure code', 'blocker');
+    if (!has('paid_amt') && !has('allowed_amt') && !has('billed_amt')) c.add('COL_MISSING', hdrRec.line, 'No amount column found (billed, allowed or paid).', '', 'blocker');
+    miss('dob', 'date of birth', 'warning'); miss('gender', 'gender', 'warning'); miss('provider_npi', 'provider NPI', 'warning'); miss('plan_id', 'plan ID', 'warning'); miss('paid_date', 'paid date', 'warning');
+  } else { miss('member_id', 'member ID', 'blocker'); miss('coverage_start', 'coverage start date', 'blocker'); miss('dob', 'date of birth', 'warning'); miss('plan_id', 'plan ID', 'warning'); miss('coverage_end', 'coverage end date', 'warning'); }
+
+  const fmts = {}; const noteFmt = (k, f) => { (fmts[k] = fmts[k] || {})[f] = (fmts[k][f] || 0) + 1; };
+  const get = (r, k) => has(k) ? (r.f[col[k]] || '').trim() : '';
+  const dateCol = (r, k, label) => { const v = get(r, k); if (!v) return ''; const p = parseDate(v); if (!p) { c.add('DATE_BAD', r.line, label + ' "' + v + '" is not a recognizable date.'); return ''; } noteFmt(k, p.fmt); if (p.ymd > today && k !== 'coverage_end') c.add('DATE_FUTURE', r.line, label + ' ' + v + ' is in the future.'); return p.ymd; };
+  const seen = new Map(); const svc = []; const cov = new Map(); let rows = 0; const members = new Set();
+  const total = recs.length - 1;
+  for (let i = 1; i < recs.length; i++) {
+    const r = recs[i]; rows++;
+    if (r.f.length !== hdr.length) { c.add('ROW_SHAPE', r.line, 'This row has ' + r.f.length + ' fields but the header has ' + hdr.length + '. A comma or quote may be unescaped.'); continue; }
+    const mid = get(r, 'member_id'); if (!mid) c.add('MEMBER_MISSING', r.line, 'Row has no member ID.'); else members.add(mid);
+    if (has('dob')) { const v = get(r, 'dob'); if (!v) c.add('DOB_MISSING', r.line, 'Member ' + (mid || '(no id)') + ' has no date of birth.'); else dateCol(r, 'dob', 'Birth date'); }
+    if (has('gender')) { const g = get(r, 'gender').toUpperCase(); if (g && !['M', 'F', 'U', 'MALE', 'FEMALE', 'UNKNOWN', 'X', 'O'].includes(g)) c.add('GENDER_BAD', r.line, 'Gender "' + get(r, 'gender') + '".'); }
+    if (claims) {
+      const cid = get(r, 'claim_id'); if (!cid && has('claim_id')) c.add('CLAIM_ID_MISSING', r.line, 'Row has no claim ID.');
+      const sd = dateCol(r, 'service_date', 'Service date'); if (sd) svc.push(sd);
+      const pd = dateCol(r, 'paid_date', 'Paid date'); if (sd && pd && pd < sd) c.add('DATE_ORDER', r.line, 'Claim ' + cid + ' was paid (' + pd + ') before service (' + sd + ').');
+      if (has('dx_code')) { const raw = get(r, 'dx_code'); if (!raw) c.add('DX_MISSING', r.line, 'Claim ' + cid + ' has no diagnosis.'); else { const dx = raw.replace(/\./g, '').toUpperCase(); if (/^\d/.test(dx)) c.add('DX_BAD', r.line, 'Claim ' + cid + ' diagnosis "' + raw + '" looks like an older ICD-9 code.'); else if (!icd10(dx)) c.add('DX_BAD', r.line, 'Claim ' + cid + ' diagnosis "' + raw + '" is not valid ICD-10.'); } }
+      if (has('proc_code')) { const pc = get(r, 'proc_code'); if (pc && !/^[A-Z0-9]{5}$/i.test(pc.replace(/-.*/, ''))) c.add('PROC_BAD', r.line, 'Claim ' + cid + ' procedure "' + pc + '" is not a 5-character code.'); else if (!pc) c.add('PROC_BAD', r.line, 'Claim ' + cid + ' has no procedure code.'); }
+      ['billed_amt', 'allowed_amt', 'paid_amt'].forEach(k => { if (!has(k)) return; const v = get(r, k); if (v === '') return; const n = money(v); if (isNaN(n)) c.add('AMOUNT_BAD', r.line, k.replace('_', ' ') + ' "' + v + '" is not a number.'); else if (n < 0) c.add('AMOUNT_BAD', r.line, 'Claim ' + cid + ' has a negative ' + k.replace('_', ' ') + ' (' + v + ').'); });
+      if (has('provider_npi')) { const n = get(r, 'provider_npi'); if (n && !npiValid(n)) c.add('NPI_BAD', r.line, 'Provider NPI "' + n + '" is not a valid NPI.'); }
+      if (cid) { const key = [cid, get(r, 'proc_code'), get(r, 'service_date'), get(r, 'dx_code'), get(r, 'paid_amt')].join('|'); if (seen.has(key)) c.add('CLAIM_DUP', r.line, 'Same line as row ' + seen.get(key) + ' (claim ' + cid + ', same procedure, date and amount).'); else seen.set(key, r.line); }
+    } else {
+      const s = dateCol(r, 'coverage_start', 'Coverage start'); const e = dateCol(r, 'coverage_end', 'Coverage end');
+      if (!get(r, 'coverage_start')) c.add('SEG_MISSING', r.line, 'Member ' + (mid || '(no id)') + ' has no coverage start date.');
+      if (s && e && e < s) c.add('COV_ORDER', r.line, 'Member ' + mid + ' coverage ' + s + ' to ' + e + '.');
+      if (has('plan_id') && !get(r, 'plan_id')) c.add('PLAN_MISSING', r.line, 'Member ' + (mid || '(no id)') + ' has no plan.');
+      if (mid && s) { const key = mid + '|' + get(r, 'plan_id'); const l = cov.get(key) || []; const ee = e || '99991231'; const o = l.find(x => x.s <= ee && s <= x.e); if (o) c.add('MEMBER_DUP', r.line, 'Member ' + mid + ' overlaps coverage on row ' + o.line + '.'); l.push({ s, e: ee, line: r.line }); cov.set(key, l); }
+    }
+  }
+  Object.keys(fmts).forEach(k => { const f = Object.keys(fmts[k]); if (f.length > 1) c.add('DATE_MIXED', hdrRec.line, 'Column "' + hdr[col[k]] + '" mixes date formats: ' + f.map(x => x + ' (' + fmts[k][x] + ')').join(', ') + '.'); });
+  if (claims && svc.length) { svc.sort(); const a = svc[0], b = svc[svc.length - 1]; const months = (+b.slice(0, 4) - +a.slice(0, 4)) * 12 + (+b.slice(4, 6) - +a.slice(4, 6)) + 1; if (months < 12) c.add('HISTORY_SHORT', null, 'Service dates run ' + a + ' to ' + b + ', about ' + months + ' months. Models usually need at least 12.'); }
+  return { lines: rawLines, delim, claims, stats: claims ? { claims: total, members: members.size } : { records: total, members: members.size } };
+}
+module.exports = { check };
+
+__m.delimited=module.exports;})();
+(function(){const module={exports:{}};const require=function(n){return n==='./delimited'?__m.delimited:__m.x12};'use strict';
+const { parse, el, validDate8, npiValid, icd10 } = require('./x12');
+const delimited = require('./delimited');
+
+// Every problem has a stable code so the fix list can group them.
+const CATALOG = {
+  ENV_COUNT:     { sev: 'blocker', title: 'Envelope counts do not match', fix: 'regenerate the file so segment and group counts in SE, GE and IEA match the contents' },
+  ENV_CONTROL:   { sev: 'blocker', title: 'Envelope control numbers do not match', fix: 'make the control numbers in ISA/IEA, GS/GE and ST/SE match' },
+  NPI_BAD:       { sev: 'blocker', title: 'Provider NPI fails the check digit', fix: 'send valid 10-digit NPIs, not internal provider IDs' },
+  MEMBER_MISSING:{ sev: 'blocker', title: 'Member ID missing', fix: 'populate the member ID on every subscriber loop' },
+  CLAIM_ID_MISSING:{ sev: 'blocker', title: 'Claim ID missing', fix: 'populate CLM01 on every claim' },
+  CLAIM_DUP:     { sev: 'warning', title: 'Claim ID repeated', fix: 'confirm whether repeats are resubmissions or replacements and send the frequency code that says so' },
+  CHARGE_TOTAL:  { sev: 'blocker', title: 'Claim total does not equal the sum of its lines', fix: 'make CLM02 equal the sum of line charges' },
+  DX_BAD:        { sev: 'blocker', title: 'Diagnosis code is not valid ICD-10', fix: 'send ICD-10-CM codes without the decimal point, or tell us which rows carry older codes' },
+  DX_MISSING:    { sev: 'warning', title: 'No diagnosis on claim', fix: 'include the HI segment with at least the principal diagnosis' },
+  DATE_BAD:      { sev: 'blocker', title: 'Date is not a real date', fix: 'send valid dates in one consistent format, such as YYYY-MM-DD (CCYYMMDD in X12 files)' },
+  DATE_FUTURE:   { sev: 'warning', title: 'Date is in the future', fix: 'check the date fields and the extract date' },
+  DOB_MISSING:   { sev: 'warning', title: 'Date of birth missing', fix: 'populate DMG02 for every subscriber' },
+  GENDER_BAD:    { sev: 'info', title: 'Gender code is not M, F or U', fix: 'use M, F or U in DMG03' },
+  PROC_BAD:      { sev: 'blocker', title: 'Procedure code is not 5 characters', fix: 'send HCPCS/CPT codes as HC:XXXXX' },
+  AMOUNT_BAD:    { sev: 'warning', title: 'Amount is negative or not a number', fix: 'tell us how reversals are sent, or use claim frequency code 8 for voids' },
+  COV_ORDER:     { sev: 'blocker', title: 'Coverage ends before it starts', fix: 'check the coverage begin and end dates' },
+  MEMBER_DUP:    { sev: 'warning', title: 'Member appears more than once with overlapping coverage', fix: 'send one active record per member and plan, or confirm the overlap is intended' },
+  PLAN_MISSING:  { sev: 'warning', title: 'Plan or product identifier missing', fix: 'populate the plan ID (HD loop or REF*1L)' },
+  COL_MISSING:   { sev: 'blocker', title: 'Expected column is missing', fix: 'add the column to the extract, or tell us which existing column holds this' },
+  ROW_SHAPE:     { sev: 'blocker', title: 'Row has the wrong number of fields', fix: 'check for unescaped commas or quotes in text fields and re-export' },
+  DATE_ORDER:    { sev: 'warning', title: 'Paid date is before the service date', fix: 'check whether the two date columns are swapped or mislabeled' },
+  DATE_MIXED:    { sev: 'warning', title: 'Dates use more than one format', fix: 'send every date in one format, ideally YYYY-MM-DD' },
+  HISTORY_SHORT: { sev: 'warning', title: 'Not enough months of history', fix: 'send at least 12 months of history, then a monthly update' },
+  SEG_MISSING:   { sev: 'blocker', title: 'Required segment missing', fix: 'include the required segment' },
+};
+
+function mkCollector() {
+  const issues = [];
+  return {
+    issues,
+    add(code, seg, detail, ctx, sev) { if (issues.length >= 5000) { issues.truncated = true; return; } issues.push({ code, sev: sev || CATALOG[code].sev, title: CATALOG[code].title, detail, seg: (seg && typeof seg === 'object') ? seg.idx : (typeof seg === 'number' ? seg : null), ctx: ctx || '' }); },
+  };
+}
+
+function envelope(P, c) {
+  const S = P.segs, by = id => S.filter(s => s.id === id);
+  const isa = by('ISA')[0], iea = by('IEA')[0];
+  if (!iea) c.add('SEG_MISSING', null, 'IEA trailer is missing, so the file may be truncated.');
+  if (isa && iea) {
+    if (el(isa, 13) !== el(iea, 2)) c.add('ENV_CONTROL', iea, 'ISA13 is ' + el(isa, 13) + ' but IEA02 is ' + el(iea, 2) + '.');
+    if (+el(iea, 1) !== by('GS').length) c.add('ENV_COUNT', iea, 'IEA01 says ' + el(iea, 1) + ' groups, file has ' + by('GS').length + '.');
+  }
+  const gs = by('GS'), ge = by('GE');
+  gs.forEach((g, i) => { const e = ge[i]; if (!e) c.add('SEG_MISSING', g, 'GE trailer missing for group ' + el(g, 6)); else if (el(g, 6) !== el(e, 2)) c.add('ENV_CONTROL', e, 'GS06 ' + el(g, 6) + ' vs GE02 ' + el(e, 2) + '.'); });
+  const st = by('ST');
+  st.forEach(t => {
+    const i = S.indexOf(t); const j = S.findIndex((s, k) => k > i && s.id === 'SE');
+    if (j < 0) { c.add('SEG_MISSING', t, 'SE trailer missing for transaction ' + el(t, 2)); return; }
+    const se = S[j]; const count = j - i + 1;
+    if (+el(se, 1) !== count) c.add('ENV_COUNT', se, 'SE01 says ' + el(se, 1) + ' segments, transaction has ' + count + '.', 'ST ' + el(t, 2));
+    if (el(t, 2) !== el(se, 2)) c.add('ENV_CONTROL', se, 'ST02 ' + el(t, 2) + ' vs SE02 ' + el(se, 2) + '.');
+  });
+}
+
+function check837(P, c, today) {
+  const S = P.segs; let billNpi = null; let sub = null; let patient = null; let cur = null; const seen = new Map(); const claims = [];
+  const closeClaim = () => {
+    if (!cur) return;
+    cur.skipSum = cur.skipSum || false;
+    if (!cur.hasDx) c.add('DX_MISSING', cur.seg, 'Claim ' + (cur.id || '(no id)') + ' has no HI segment.', 'claim ' + cur.id);
+    if (!cur.skipSum && cur.lines.length && Math.abs(cur.lines.reduce((a, b) => a + b, 0) - cur.total) > 0.005) c.add('CHARGE_TOTAL', cur.seg, 'Claim ' + cur.id + ' total is ' + cur.total.toFixed(2) + ' but lines add to ' + cur.lines.reduce((a, b) => a + b, 0).toFixed(2) + '.', 'claim ' + cur.id);
+    claims.push(cur); cur = null;
+  };
+  for (const s of S) {
+    if (s.id === 'NM1' && el(s, 1) === '85') { billNpi = el(s, 9); if (!npiValid(billNpi)) c.add('NPI_BAD', s, 'Billing provider NPI "' + billNpi + '" is not a valid NPI.'); }
+    if (s.id === 'NM1' && el(s, 1) === 'IL') { closeClaim(); sub = { id: el(s, 9), seg: s }; if (!sub.id) c.add('MEMBER_MISSING', s, 'Subscriber loop has no member ID.'); }
+    if (s.id === 'DMG' && sub) {
+      if (!el(s, 2)) c.add('DOB_MISSING', s, 'Member ' + sub.id + ' has no date of birth.');
+      else if (!validDate8(el(s, 2))) c.add('DATE_BAD', s, 'Birth date "' + el(s, 2) + '" for member ' + sub.id + '.');
+      if (el(s, 3) && !'MFU'.includes(el(s, 3))) c.add('GENDER_BAD', s, 'Gender "' + el(s, 3) + '" for member ' + sub.id + '.');
+    }
+    if (s.id === 'NM1' && el(s, 1) === 'QC') patient = el(s, 9);
+    if (s.id === 'CLM') {
+      closeClaim();
+      const id = el(s, 1); cur = { id, seg: s, total: parseFloat(el(s, 2)) || 0, lines: [], hasDx: false, member: sub && sub.id };
+      if (!id) c.add('CLAIM_ID_MISSING', s, 'A claim has no CLM01.');
+      else { if (seen.has(id)) c.add('CLAIM_DUP', s, 'Claim ' + id + ' already appeared at segment ' + seen.get(id) + '.', 'claim ' + id); else seen.set(id, s.idx); }
+      if (!/^-?\d+(\.\d+)?$/.test(el(s, 2))) c.add('AMOUNT_BAD', s, 'Claim ' + id + ' charge "' + el(s, 2) + '" is not a number.', 'claim ' + id);
+      else if (parseFloat(el(s, 2)) < 0) c.add('AMOUNT_BAD', s, 'Claim ' + id + ' has a negative charge.', 'claim ' + id);
+    }
+    if (s.id === 'HI' && cur) {
+      cur.hasDx = true;
+      for (let i = 1; i < s.f.length; i++) { const parts = s.f[i].split(P.comp); const code = (parts[1] || '').trim(); if (!code) continue; if (!icd10(code)) c.add('DX_BAD', s, 'Claim ' + cur.id + ' diagnosis "' + code + '" is not valid ICD-10.', 'claim ' + cur.id); }
+    }
+    if (s.id === 'SV1' && cur) {
+      const proc = el(s, 1).split(P.comp)[1] || '';
+      if (proc.length !== 5) c.add('PROC_BAD', s, 'Claim ' + cur.id + ' procedure "' + proc + '".', 'claim ' + cur.id);
+      const amt = el(s, 2);
+      if (!/^-?\d+(\.\d+)?$/.test(amt) || parseFloat(amt) < 0) { c.add('AMOUNT_BAD', s, 'Claim ' + cur.id + ' line charge "' + amt + '".', 'claim ' + cur.id); cur.skipSum = true; }
+      else cur.lines.push(parseFloat(amt));
+    }
+    if (s.id === 'DTP' && cur && ['472', '435', '096'].includes(el(s, 1))) {
+      const d = el(s, 3);
+      if (!validDate8(d)) c.add('DATE_BAD', s, 'Claim ' + cur.id + ' date "' + d + '".', 'claim ' + cur.id);
+      else if (d > today) c.add('DATE_FUTURE', s, 'Claim ' + cur.id + ' service date ' + d + ' is after the file date.', 'claim ' + cur.id);
+    }
+  }
+  closeClaim();
+  return { claims: claims.length, members: new Set(claims.map(x => x.member)).size, charges: claims.reduce((a, b) => a + b.total, 0) };
+}
+
+function check834(P, c, today) {
+  const S = P.segs; const members = []; let cur = null; let planGlobal = '';
+  for (const s of S) {
+    if (s.id === 'INS') { cur = { seg: s, id: '', start: '', end: '', plan: '' }; members.push(cur); }
+    if (!cur) continue;
+    if (s.id === 'REF' && el(s, 1) === '0F') cur.id = el(s, 2);
+    if (s.id === 'REF' && el(s, 1) === '1L') cur.plan = el(s, 2);
+    if (s.id === 'HD' && el(s, 4)) cur.plan = cur.plan || el(s, 4);
+    if (s.id === 'NM1' && el(s, 1) === 'IL') { cur.name = el(s, 4) + ' ' + el(s, 3); if (!cur.id && el(s, 9)) cur.id = el(s, 9); }
+    if (s.id === 'DMG') {
+      if (!el(s, 2)) c.add('DOB_MISSING', s, 'Member ' + (cur.id || '(no id)') + ' has no date of birth.');
+      else if (!validDate8(el(s, 2))) c.add('DATE_BAD', s, 'Birth date "' + el(s, 2) + '" for member ' + cur.id + '.');
+      if (el(s, 3) && !'MFU'.includes(el(s, 3))) c.add('GENDER_BAD', s, 'Gender "' + el(s, 3) + '" for member ' + cur.id + '.');
+    }
+    if (s.id === 'DTP' && el(s, 1) === '348') { cur.start = el(s, 3); if (!validDate8(cur.start)) c.add('DATE_BAD', s, 'Coverage begin "' + cur.start + '" for member ' + cur.id + '.'); }
+    if (s.id === 'DTP' && el(s, 1) === '349') { cur.end = el(s, 3); if (!validDate8(cur.end)) c.add('DATE_BAD', s, 'Coverage end "' + cur.end + '" for member ' + cur.id + '.'); }
+  }
+  const byId = new Map();
+  members.forEach(m => {
+    if (!m.id) c.add('MEMBER_MISSING', m.seg, 'An INS loop has no member ID (REF*0F).');
+    if (!m.plan) c.add('PLAN_MISSING', m.seg, 'Member ' + (m.id || '(no id)') + ' has no plan identifier.');
+    if (m.start && m.end && validDate8(m.start) && validDate8(m.end) && m.end < m.start) c.add('COV_ORDER', m.seg, 'Member ' + m.id + ' coverage ' + m.start + ' to ' + m.end + '.');
+    if (!m.start) c.add('SEG_MISSING', m.seg, 'Member ' + (m.id || '(no id)') + ' has no coverage begin date (DTP*348).');
+    if (m.id) { const key = m.id + '|' + m.plan; const list = byId.get(key) || []; list.push(m); byId.set(key, list); }
+  });
+  byId.forEach(list => {
+    if (list.length < 2) return;
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+      const a = list[i], b = list[j]; const ae = a.end || '99991231', be = b.end || '99991231';
+      if (a.start <= be && b.start <= ae) { c.add('MEMBER_DUP', b.seg, 'Member ' + b.id + ' has overlapping coverage records (' + a.start + '-' + (a.end || 'open') + ' and ' + b.start + '-' + (b.end || 'open') + ').'); return; }
+    }
+  });
+  return { members: new Set(members.map(m => m.id).filter(Boolean)).size, records: members.length };
+}
+
+function finish(c, base) {
+  const groups = {};
+  c.issues.forEach(i => { (groups[i.code] = groups[i.code] || { code: i.code, sev: i.sev, title: i.title, fix: CATALOG[i.code].fix, count: 0, examples: [] }); groups[i.code].count++; if (groups[i.code].examples.length < 3) groups[i.code].examples.push(i); });
+  const rank = { blocker: 0, warning: 1, info: 2 };
+  const list = Object.values(groups).sort((a, b) => rank[a.sev] - rank[b.sev] || b.count - a.count);
+  const blockers = c.issues.filter(i => i.sev === 'blocker').length;
+  return Object.assign(base, { issues: c.issues, groups: list, blockers, ready: blockers === 0, truncated: !!c.issues.truncated });
+}
+function analyze(text, opts) {
+  const today = (opts && opts.today) || new Date().toISOString().slice(0, 10).replace(/-/g, '');
+  const t = String(text || '').replace(/^\uFEFF/, '');
+  if (!t.trim()) return { error: 'The file is empty.' };
+  if (/^PK\u0003\u0004/.test(t) || t.slice(0, 4) === 'PK\u0003\u0004') return { error: 'This is an Excel (.xlsx) file. Open it and save as CSV, then upload the CSV.' };
+  if (t.startsWith('%PDF')) return { error: 'This is a PDF. Upload the data file the plan sends (X12, CSV, TSV or pipe-delimited).' };
+  if (/\u0000/.test(t.slice(0, 2000))) return { error: 'This looks like a binary file, not text. Upload X12, CSV, TSV or pipe-delimited data.' };
+  if (/^\s*ISA/.test(t)) return analyzeX12(t, today);
+  const c = mkCollector();
+  const r = delimited.check(t, c, today);
+  if (r.error) return { error: r.error };
+  const kind = r.claims ? 'claims' : 'enrollment';
+  const base = { format: 'delimited', delim: r.delim, kind, label: kind + ' file (' + ({ ',': 'comma', '\t': 'tab', '|': 'pipe', ';': 'semicolon' }[r.delim]) + ' separated)', lines: r.lines.slice(0, 6000), segments: r.lines.filter(x => x.trim()).length, stats: r.stats };
+  c.issues.forEach(i => { if (i.seg) i.segText = r.lines[i.seg - 1] || ''; });
+  return finish(c, base);
+}
+function analyzeX12(text, today) {
+  const P = parse(text);
+  if (P.error) return { error: P.error };
+  const type = P.segs.find(s => s.id === 'ST');
+  const code = type ? el(type, 1) : '';
+  const kind = code === '837' ? '837' : code === '834' ? '834' : null;
+  const c = mkCollector();
+  envelope(P, c);
+  let stats = {};
+  if (kind === '837') stats = check837(P, c, today);
+  else if (kind === '834') stats = check834(P, c, today);
+  else c.add('SEG_MISSING', null, 'Transaction set "' + code + '" is not 837 or 834, so only envelope checks ran.');
+  c.issues.forEach(i => { if (i.seg) i.segText = (P.segs[i.seg - 1] || {}).text || ''; });
+  return finish(c, { format: 'x12', delim: '*', kind, label: (kind || 'X12') + ' file', lines: P.segs.slice(0, 6000).map(x => x.text), segments: P.segs.length, stats });
+}
+
+function draftMessage(result, planName) {
+  if (result.error) return result.error;
+  if (!result.groups.length) return 'Hi ' + (planName || 'team') + ',\n\nThe ' + result.label + ' passed every check. Please send the full history and set up the recurring feed.\n\nThank you';
+  const lines = result.groups.filter(g => g.sev !== 'info').map((g, i) => {
+    const ex = g.examples[0];
+    return (i + 1) + '. ' + g.title + ' (' + g.count + (g.count === 1 ? ' time' : ' times') + '). Example: ' + ex.detail + (ex.seg ? ' [segment ' + ex.seg + ']' : '') + '\n   Please ' + g.fix + '.';
+  });
+  return 'Hi ' + (planName || 'team') + ',\n\nWe ran an automated check on the ' + result.label + '. Before we can load it, could your data team address the following?\n\n' + lines.join('\n\n') + '\n\nOnce a corrected file is sent, we can re-run the same check the same day and confirm.\n\nThank you';
+}
+module.exports = { analyze, draftMessage, CATALOG };
+
+__m.checks=module.exports;})();
+const K=__m.checks;
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let cur=null,curText='',curName='pasted text';
+const SEV={blocker:'bad',warning:'warn',info:'info'};
+async function analyze(text,name){
+ curText=text;curName=name||'pasted text';
+ const result=K.analyze(text,{});const j={result,draft:K.draftMessage(result,$('plan').value),polished:null,agent:false};
+ const em=j.error||(j.result&&j.result.error);if(em){showErr(em);return}$('err').style.display='none';
+ cur=j;$('mode').textContent='Runs in your browser';show(j);
+}
+function showErr(m){const e=$('err');e.textContent=m;e.style.display='block';$('res').style.display='none';$('start').style.display='block'}
+function show(j){
+ const R=j.result;$('start').style.display='none';$('res').style.display='block';
+ const nb=R.issues.filter(i=>i.sev==='blocker').length,nw=R.issues.filter(i=>i.sev==='warning').length,kinds=R.groups.filter(g=>g.sev==='blocker').length;
+ const unit=R.stats.claims!==undefined?R.stats.claims.toLocaleString()+' claims from '+R.stats.members.toLocaleString()+' members':R.stats.records.toLocaleString()+' member records';
+ const vt=$('vt');
+ if(R.ready){vt.className='yes';vt.textContent=nw?'Ready to load, with '+nw+(nw===1?' warning':' warnings'):'Ready to load'}
+ else{vt.className='no';vt.textContent='Not ready: '+nb+(nb===1?' problem blocks':' problems block')+' loading'}
+ $('vm').textContent=R.label.charAt(0).toUpperCase()+R.label.slice(1)+', '+unit+', '+R.segments.toLocaleString()+' lines read'+(R.ready?'':', '+kinds+(kinds===1?' kind':' kinds')+' of blocking problem');
+ const flagged=new Set(R.issues.filter(i=>i.seg).map(i=>i.seg)).size,clean=R.segments?Math.round((1-flagged/R.segments)*100):100,C=2*Math.PI*34;
+ $('tiles').innerHTML='<div class="tile lime"><svg class="ring" viewBox="0 0 84 84"><circle class="t" cx="42" cy="42" r="34" fill="none" stroke-width="9"/><circle class="f" id="rf" cx="42" cy="42" r="34" fill="none" stroke-width="9" transform="rotate(-90 42 42)" stroke-dasharray="'+C+'" stroke-dashoffset="'+C+'"/></svg><div><div class="k">Clean lines</div><div class="v">'+clean+'%</div><div class="d">'+flagged+' of '+R.segments+' lines flagged</div></div></div>'+
+  '<div class="tile dark"><div><div class="k">Blocking problems</div><div class="v">'+nb+'</div><div class="d">'+kinds+(kinds===1?' kind':' kinds')+', each stops the load</div></div></div>'+
+  '<div class="tile white"><div><div class="k">Warnings</div><div class="v">'+nw+'</div><div class="d">worth confirming with the plan</div></div></div>';
+ requestAnimationFrame(()=>{const rf=$('rf');if(rf)rf.style.strokeDashoffset=C*(1-clean/100)});
+ $('dn').textContent=curName;$('ds').textContent=({'837':'837 professional claims','834':'834 benefit enrollment','claims':'Claims table','enrollment':'Enrollment table'})[R.kind]||R.label;
+ // fixes
+ const f=$('fixes');
+ if(!R.groups.length)f.innerHTML='<div class="allgood">Every check passed.</div>';
+ else f.innerHTML=R.groups.map((g,i)=>'<button class="fixrow" data-s="'+(g.examples[0].seg||'')+'"><span class="chip '+SEV[g.sev]+'">'+g.count+'</span><span><span class="ft">'+esc(g.title)+'</span><span class="fh" style="display:block">Ask them to '+esc(g.fix)+'</span></span></button>').join('');
+ f.querySelectorAll('.fixrow').forEach(b=>b.onclick=()=>jump(+b.dataset.s));
+ $('msg').value=j.polished||j.draft;
+ drawLines(true);
+}
+function drawLines(animate){
+ const R=cur.result,only=$('only').checked;const by={};
+ R.issues.forEach(i=>{if(i.seg)(by[i.seg]=by[i.seg]||[]).push(i)});
+ const el=$('lines');let h='',skipped=0,from=0,order=['blocker','warning','info'];
+ const flushGap=(to)=>{if(skipped){h+='<div class="gap">'+skipped+' unflagged line'+(skipped>1?'s':'')+' hidden</div>';skipped=0}};
+ R.lines.forEach((t,k)=>{
+  const n=k+1,is=by[n];
+  if(only&&!is){skipped++;return}
+  flushGap();
+  const sev=is?order.find(o=>is.some(i=>i.sev===o)):'';
+  const dl=R.delim||'*',vis=dl==='\t'?'→':dl,parts=t.split(dl),x12=R.format==='x12';const body=x12?'<span class="id">'+esc(parts[0])+'</span>'+(parts.length>1?'<span class="sep">*</span>':'')+parts.slice(1).map(esc).join('<span class="sep">*</span>')+'<span class="end">~</span>':parts.map(esc).join('<span class="sep">'+esc(vis)+'</span>');
+  h+='<div class="ln'+(is?' '+SEV[sev]:' dim')+'" id="L'+n+'"><span class="n">'+n+'</span><span class="c">'+body+'</span></div>';
+  if(is)is.forEach(i=>{h+='<div class="note '+SEV[i.sev]+'"><b>'+esc(i.title)+'.</b> '+esc(i.detail)+'<span class="fx">Fix: '+esc(cur.result.groups.find(g=>g.code===i.code).fix)+'</span></div>'});
+ });
+ flushGap();
+ if(R.segments>R.lines.length)h+='<div class="gap">Showing the first '+R.lines.length+' of '+R.segments+' lines</div>';
+ el.innerHTML=h;
+ requestAnimationFrame(()=>{let d=0;el.querySelectorAll('.ln.bad,.ln.warn,.ln.info').forEach(x=>{if(animate)setTimeout(()=>x.classList.add('sweep'),90+d*70);else x.classList.add('sweep');d++})});
+}
+function jump(n){if(!n)return;if($('only').checked===false&&!document.getElementById('L'+n)){return}
+ const t=document.getElementById('L'+n);if(!t)return;const box=$('lines');box.scrollTo({top:t.offsetTop-box.offsetTop-80,behavior:'smooth'});t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash');
+ if(window.innerWidth<=1020)box.scrollIntoView({behavior:'smooth',block:'start'})}
+$('only').onchange=()=>drawLines(false);
+$('again').onclick=()=>{$('res').style.display='none';$('start').style.display='block';window.scrollTo(0,0)};
+$('pick').onclick=()=>$('file').click();
+$('file').onchange=e=>readFile(e.target.files[0]);
+function readFile(f){if(!f)return;const r=new FileReader();r.onload=()=>analyze(r.result,f.name);r.readAsText(f)}
+const drop=$('drop');['dragover','dragenter'].forEach(e=>document.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('on')}));['dragleave','drop'].forEach(e=>document.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('on')}));
+document.addEventListener('drop',ev=>readFile(ev.dataTransfer.files[0]));
+$('run').onclick=()=>{const t=$('txt').value.trim();if(t)analyze(t,'pasted text')};
+async function sample(n){const t=await (await fetch('samples/'+n)).text();analyze(t,n)}
+$('s1').onclick=()=>sample('sample-837-flawed.x12');$('s2').onclick=()=>sample('sample-834-flawed.x12');$('s3').onclick=()=>sample('sample-837-clean.x12');$('s4').onclick=()=>sample('sample-claims-messy.csv');$('s5').onclick=()=>sample('sample-enrollment.psv');
+$('plan').addEventListener('change',()=>{if(curText)analyze(curText,curName)});
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('msg').value);$('copy').textContent='Copied'}catch(e){$('msg').select();$('copy').textContent='Press copy keys'}setTimeout(()=>$('copy').textContent='Copy note',1600)};
+$('dl').onclick=()=>{const R=cur.result;const md='# Intake check: '+curName+'\n\n'+(R.ready?'Ready to load.':'Not ready, '+R.blockers+' blocking problems.')+'\n\n'+R.groups.map(g=>'- ['+g.sev+'] '+g.title+' ('+g.count+'): '+g.fix).join('\n')+'\n\n---\n\n'+$('msg').value;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));a.download='intake-report.md';a.click()};
+</script></body></html>

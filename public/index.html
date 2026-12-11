@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Intake check</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+ --paper:#E9F0E4;--sheet:#FFFFFF;--ink:#10261B;--ink2:#47604F;--ink3:#82968A;--rule:#D6E1D2;--rule2:#EEF4EA;
+ --lime:#D7F34F;--lime-d:#C5E439;--lime-soft:#F2FBC4;--forest:#0F2A1D;--link:#1D6B44;
+ --bad:#9B2A17;--bad-bg:#FFDDD3;--bad-ln:#F5B5A5;--coral:#FF8F76;
+ --warn:#7A5600;--warn-bg:#FFF1BD;--warn-ln:#EBD488;
+ --info:#566275;--info-bg:#E6EBE3;
+ --good:#17653F;
+ --disp:"Bricolage Grotesque","Plus Jakarta Sans",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--sans:"Inter",ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;--mono:"JetBrains Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace
+}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--link)}
+.top{max-width:1280px;margin:0 auto;padding:22px 32px;display:flex;align-items:center;justify-content:space-between}
+.brand{font:600 20px var(--disp);letter-spacing:-.02em;display:flex;align-items:center;gap:10px}
+.mark{width:28px;height:28px;border-radius:9px;background:var(--lime);position:relative}
+.mark::after{content:"";position:absolute;left:7px;top:8px;width:14px;height:2px;background:var(--forest);box-shadow:0 5px 0 var(--forest),0 10px 0 var(--forest);border-radius:2px}
+.mode{font-size:13px;color:var(--ink2);background:rgba(255,255,255,.6);border:1px solid var(--rule);border-radius:99px;padding:5px 12px}
+main{max-width:1280px;margin:0 auto;padding:8px 32px 88px}
+
+.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:48px;align-items:center;margin:28px 0 8px}
+@media(max-width:1020px){.hero{grid-template-columns:1fr}.preview{display:none}}
+h1{font:600 clamp(38px,5.4vw,64px)/1.02 var(--disp);letter-spacing:-.035em;margin:0 0 18px;text-wrap:balance}
+.lede{font:400 18px/1.55 var(--sans);color:var(--ink2);margin:0;max-width:52ch}
+.intake{margin-top:30px;background:var(--sheet);border-radius:28px;box-shadow:0 24px 48px -28px rgba(16,38,27,.35)}
+.drop{padding:24px 26px;border-radius:28px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;transition:background .15s}
+.drop.on{background:var(--lime-soft)}
+.drop .big{font:600 19px var(--disp);letter-spacing:-.01em}.drop .small{color:var(--ink2);font-size:14px}
+.sp{flex:1}
+button,.btn{font:500 14px var(--sans);border-radius:99px;border:1px solid var(--rule);background:var(--sheet);color:var(--ink);padding:10px 18px;cursor:pointer;transition:background .12s,border-color .12s,transform .12s}
+button:hover{background:var(--rule2)}button:active{transform:scale(.98)}
+button:focus-visible,a:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--forest);outline-offset:2px}
+button.primary{background:var(--lime);color:var(--forest);border-color:var(--lime);font-weight:600}button.primary:hover{background:var(--lime-d)}
+.samples{border-top:1px solid var(--rule2);padding:14px 26px;display:flex;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--ink2);align-items:center}
+.samples button{background:var(--rule2);border:0;padding:6px 14px;font-size:13px}.samples button:hover{background:var(--lime-soft)}
+.paste{border-top:1px solid var(--rule2)}
+.paste summary{padding:14px 26px;font-size:14px;color:var(--ink2);cursor:pointer}
+.paste textarea{display:block;width:calc(100% - 52px);margin:0 26px 16px;height:150px;border:1px solid var(--rule);border-radius:16px;padding:12px 14px;font:12px/1.5 var(--mono);color:var(--ink);background:var(--paper);resize:vertical}
+.fine{font-size:13px;color:var(--ink2);margin:14px 6px 0}
+
+/* hero preview: the product itself */
+.preview{position:relative;height:430px}
+.pc{position:absolute;background:var(--sheet);border-radius:28px;box-shadow:0 30px 60px -30px rgba(16,38,27,.45)}
+.pc.a{left:0;top:30px;width:92%;padding:18px 0 8px;transform:rotate(-1.5deg)}
+.pc .pl{display:flex;font:12px/1.9 var(--mono);padding-right:14px;white-space:nowrap}.pc .pl .n{width:44px;text-align:right;padding-right:12px;color:var(--ink3)}
+.pc .pl.bad{background:var(--bad-bg);box-shadow:inset 3px 0 0 #D9503A;font-weight:500}
+.pc .pn{margin:6px 14px 8px 58px;background:#FFF7F4;border:1px solid var(--bad-ln);border-radius:14px;padding:8px 12px;font-size:12.5px;color:#5A1A10;line-height:1.45}
+.pc.b{right:0;bottom:6px;width:210px;background:var(--forest);color:#fff;padding:18px 20px;transform:rotate(2deg)}
+.pc.b .k{font-size:12px;color:#9FB8A8}.pc.b .v{font:600 44px/1 var(--disp);color:var(--coral);letter-spacing:-.03em;margin:6px 0 2px}.pc.b .d{font-size:12.5px;color:#C7D8CD}
+.pc.c{left:16px;bottom:0;width:170px;background:var(--lime);padding:14px 18px;transform:rotate(-2.5deg)}
+.pc.c .k{font-size:12px;color:#3C4C12}.pc.c .v{font:600 26px/1.1 var(--disp);color:var(--forest);letter-spacing:-.02em;margin-top:4px}
+
+#res{display:none}
+.verdict{display:flex;gap:20px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap;margin:14px 0 22px}
+.verdict h2{font:600 clamp(30px,4vw,48px)/1.05 var(--disp);letter-spacing:-.03em;margin:0;max-width:22ch;text-wrap:balance}
+.verdict h2.no{color:var(--forest)}.verdict h2.yes{color:var(--good)}
+.meta{color:var(--ink2);font-size:15px;margin-top:10px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:24px}
+@media(max-width:760px){.tiles{grid-template-columns:1fr}}
+.tile{border-radius:28px;padding:22px 24px;display:flex;gap:18px;align-items:center;min-height:130px}
+.tile .k{font-size:13px;opacity:.8}.tile .v{font:600 clamp(40px,4.4vw,56px)/1 var(--disp);letter-spacing:-.04em;margin:6px 0 4px}.tile .d{font-size:13px;opacity:.8}
+.tile.lime{background:var(--lime);color:var(--forest)}.tile.dark{background:var(--forest);color:#fff}.tile.dark .v{color:var(--coral)}.tile.white{background:var(--sheet)}
+.ring{flex:none;width:84px;height:84px}.ring .t{stroke:rgba(15,42,29,.14)}.ring .f{stroke:var(--forest);stroke-linecap:round;transition:stroke-dashoffset .9s cubic-bezier(.2,.7,.2,1)}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 410px;gap:24px;align-items:start}
+@media(max-width:1020px){.work{grid-template-columns:1fr}}
+.doc{background:var(--sheet);border-radius:28px;overflow:hidden;box-shadow:0 24px 48px -32px rgba(16,38,27,.35)}
+.dochead{display:flex;align-items:center;gap:14px;padding:16px 22px;border-bottom:1px solid var(--rule2);flex-wrap:wrap}
+.dochead .t{font:600 15px var(--disp)}.dochead .s{font-size:13px;color:var(--ink3)}
+.tog{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--ink2);cursor:pointer;user-select:none}
+.tog input{accent-color:var(--forest);width:16px;height:16px}
+.lines{font:12.5px/1.75 var(--mono);padding:10px 0;max-height:78vh;overflow:auto}
+.ln{display:flex;position:relative;padding-right:16px}
+.ln .n{flex:none;width:56px;text-align:right;padding-right:14px;color:var(--ink3);user-select:none;font-size:11.5px}
+.ln .c{white-space:pre;color:var(--ink)}
+.ln .c .id{font-weight:500}.ln .c .sep{color:#B5C4BA}.ln .c .end{color:#C9D5CD}
+.ln.dim .c{color:var(--ink2)}
+.ln.bad,.ln.warn,.ln.info{background-size:0% 100%;background-repeat:no-repeat}
+.ln.bad .c,.ln.warn .c,.ln.info .c{font-weight:500}
+.ln.bad{background-image:linear-gradient(var(--bad-bg),var(--bad-bg));box-shadow:inset 4px 0 0 #E0583F}
+.ln.warn{background-image:linear-gradient(var(--warn-bg),var(--warn-bg));box-shadow:inset 4px 0 0 #D9A92B}
+.ln.info{background-image:linear-gradient(var(--info-bg),var(--info-bg));box-shadow:inset 4px 0 0 var(--ink3)}
+.ln.sweep{background-size:100% 100%;transition:background-size .5s cubic-bezier(.2,.7,.2,1)}
+.ln.flash{animation:flash 1.4s}
+@keyframes flash{0%,40%{outline:2px solid var(--forest);outline-offset:-2px}100%{outline:2px solid transparent}}
+.note{margin:3px 18px 12px 70px;padding:12px 16px;border-radius:18px;font:14px/1.5 var(--sans);border:1px solid;max-width:660px}
+.note.bad{background:#FFF7F4;border-color:var(--bad-ln);color:#5A1A10}.note.warn{background:#FFFBEB;border-color:var(--warn-ln);color:#4F3800}.note.info{background:#F5F8F3;border-color:var(--rule);color:#33443A}
+.note b{font-weight:600}.note .fx{display:block;margin-top:4px;font-size:13px;opacity:.85}
+.gap{margin:4px 0;padding:2px 0 2px 70px;color:var(--ink3);font:12px var(--mono)}
+
+.side{position:sticky;top:16px;display:flex;flex-direction:column;gap:16px;max-height:calc(100vh - 32px);overflow:auto;padding:2px}
+@media(max-width:1020px){.side{position:static;max-height:none}}
+.panel{background:var(--sheet);border-radius:28px;padding:22px}
+.panel h3{font:600 19px var(--disp);letter-spacing:-.02em;margin:0 0 4px}.panel p.sub{margin:0 0 12px;font-size:13px;color:var(--ink3)}
+.fixrow{display:flex;gap:12px;padding:13px 0;border-top:1px solid var(--rule2);cursor:pointer;text-align:left;width:100%;background:none;border-left:0;border-right:0;border-bottom:0;border-radius:0;font:inherit}
+.fixrow:first-of-type{border-top:0}.fixrow:hover{background:none}.fixrow:hover .ft{color:var(--link)}
+.chip{flex:none;min-width:28px;height:24px;padding:0 8px;border-radius:99px;font:600 12px/24px var(--sans);text-align:center}
+.chip.bad{background:var(--bad-bg);color:var(--bad)}.chip.warn{background:var(--warn-bg);color:var(--warn)}.chip.info{background:var(--info-bg);color:var(--info)}
+.ft{font:600 14px/1.35 var(--sans)}.fh{font-size:13px;color:var(--ink2);margin-top:3px}
+.allgood{padding:10px 0;color:var(--good);font:600 18px var(--disp)}
+textarea.msg{width:100%;height:250px;border:1px solid var(--rule);border-radius:18px;padding:14px 16px;font:13.5px/1.6 var(--sans);color:var(--ink);background:var(--paper);resize:vertical}
+.field{width:100%;margin-bottom:10px;border:1px solid var(--rule);border-radius:99px;padding:10px 16px;font:14px var(--sans);background:var(--paper)}
+.row{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+@media(max-width:600px){.note{margin-left:12px}.gap{padding-left:16px}.ln .n{width:40px}.top,main{padding-left:18px;padding-right:18px}}
+.checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:40px}
+.checks div{background:rgba(255,255,255,.55);border-radius:24px;padding:20px 22px}
+.checks h3{font:600 17px var(--disp);letter-spacing:-.01em;margin:0 0 6px}.checks p{margin:0;color:var(--ink2);font-size:14px}
+@media(max-width:760px){.checks{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.ln.sweep{background-size:100% 100%}html{scroll-behavior:auto}}
+</style></head><body>
+<div class="top"><div class="brand"><span class="mark" aria-hidden="true"></span>Intake check</div><div class="mode" id="mode">Built-in rules</div></div>
+<main>
+<section id="start">
+ <div class="hero">
+  <div>
+   <h1>Know if a claims file will load before you load it</h1>
+   <p class="lede">Drop in a health plan's claims or enrollment file, in X12 (837, 834), CSV, tab or pipe-delimited format. Every problem is marked on the exact line it sits on, and a note to the plan's data team is written for you.</p>
+   <div class="intake">
+    <div class="drop" id="drop"><div><div class="big">Drop a file here</div><div class="small">X12 837 or 834, CSV, TSV or pipe-delimited</div></div><div class="sp"></div><input type="file" id="file" hidden accept=".x12,.edi,.txt,.837,.834,.csv,.tsv,.psv,.dat,.xlsx,.pdf"><button class="primary" id="pick">Choose file</button></div>
+    <div class="samples">Try a sample:<button id="s1">837 claims with errors</button><button id="s2">834 enrollment with errors</button><button id="s3">837 claims, clean</button><button id="s4">Messy CSV claims</button><button id="s5">Pipe-delimited enrollment</button></div>
+    <details class="paste"><summary>Paste file text instead</summary><textarea id="txt" spellcheck="false" placeholder="ISA*00*..."></textarea><div style="padding:0 26px 18px"><button id="run">Check pasted text</button></div></details>
+   </div>
+   <div id="err" role="alert" style="display:none;margin-top:14px;background:#FFDDD3;color:#5A1A10;border-radius:18px;padding:14px 18px;font-size:14px"></div>
+   <p class="fine">Samples are synthetic. Your file is checked on this server and is not stored.</p>
+  </div>
+  <div class="preview" aria-hidden="true">
+   <div class="pc a">
+    <div class="pl"><span class="n">7</span><span>HL*1**20*1~</span></div>
+    <div class="pl bad"><span class="n">8</span><span>NM1*85*2*CLINIC GROUP*****XX*1234567890~</span></div>
+    <div class="pn"><b>Provider NPI fails the check digit.</b> This number is not a valid NPI. Send real 10-digit NPIs.</div>
+    <div class="pl"><span class="n">9</span><span>HL*2*1*22*0~</span></div>
+    <div class="pl"><span class="n">10</span><span>SBR*P*18*******CI~</span></div>
+    <div class="pl bad"><span class="n">25</span><span>HI*ABK:250.00~</span></div>
+    <div class="pn"><b>Diagnosis is not valid ICD-10.</b> Send codes without the decimal point.</div>
+   </div>
+   <div class="pc b"><div class="k">Blocking problems</div><div class="v">8</div><div class="d">across 7 areas</div></div>
+   <div class="pc c"><div class="k">Clean lines</div><div class="v">92%</div></div>
+  </div>
+ </div>
+ <div class="checks"><div><h3>The file is intact</h3><p>Segment counts and control numbers match, so nothing was cut off or edited in transit.</p></div><div><h3>The codes are real</h3><p>Provider IDs pass their check digit, and diagnosis, procedure and date fields are valid.</p></div><div><h3>The totals add up</h3><p>Each claim equals its lines, and each member has one clean coverage record.</p></div></div>
+</section>
+
+<section id="res">
+ <div class="verdict"><div><h2 id="vt"></h2><div class="meta" id="vm"></div></div><button class="again" id="again">Check another file</button></div>
+ <div class="tiles" id="tiles"></div>
+ <div class="work">
+  <div class="doc"><div class="dochead"><span class="t" id="dn">File</span><span class="s" id="ds"></span><label class="tog"><input type="checkbox" id="only"> Show only problem lines</label></div><div class="lines" id="lines" tabindex="0" aria-label="File contents with problems marked"></div></div>
+  <aside class="side">
+   <div class="panel"><h3>What to fix</h3><p class="sub">Select an item to jump to its first line.</p><div id="fixes"></div></div>
+   <div class="panel"><h3>Note to the data team</h3><p class="sub">Edit before you send.</p><input id="plan" class="field" placeholder="Plan name (optional)" aria-label="Plan name"><textarea class="msg" id="msg" aria-label="Note to the data team"></textarea><div class="row"><button class="primary" id="copy">Copy note</button><button id="dl">Download report</button></div></div>
+  </aside>
+ </div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id),esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let cur=null,curText='',curName='pasted text';
+const SEV={blocker:'bad',warning:'warn',info:'info'};
+async function analyze(text,name){
+ curText=text;curName=name||'pasted text';
+ const r=await fetch('/api/analyze',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({text,planName:$('plan').value})});
+ const j=await r.json();
+ const em=j.error||(j.result&&j.result.error);if(em){showErr(em);return}$('err').style.display='none';
+ cur=j;$('mode').textContent=j.agent?'Rules plus Claude rewrite':'Built-in rules';show(j);
+}
+function showErr(m){const e=$('err');e.textContent=m;e.style.display='block';$('res').style.display='none';$('start').style.display='block'}
+function show(j){
+ const R=j.result;$('start').style.display='none';$('res').style.display='block';
+ const nb=R.issues.filter(i=>i.sev==='blocker').length,nw=R.issues.filter(i=>i.sev==='warning').length,kinds=R.groups.filter(g=>g.sev==='blocker').length;
+ const unit=R.stats.claims!==undefined?R.stats.claims.toLocaleString()+' claims from '+R.stats.members.toLocaleString()+' members':R.stats.records.toLocaleString()+' member records';
+ const vt=$('vt');
+ if(R.ready){vt.className='yes';vt.textContent=nw?'Ready to load, with '+nw+(nw===1?' warning':' warnings'):'Ready to load'}
+ else{vt.className='no';vt.textContent='Not ready: '+nb+(nb===1?' problem blocks':' problems block')+' loading'}
+ $('vm').textContent=R.label.charAt(0).toUpperCase()+R.label.slice(1)+', '+unit+', '+R.segments.toLocaleString()+' lines read'+(R.ready?'':', '+kinds+(kinds===1?' kind':' kinds')+' of blocking problem');
+ const flagged=new Set(R.issues.filter(i=>i.seg).map(i=>i.seg)).size,clean=R.segments?Math.round((1-flagged/R.segments)*100):100,C=2*Math.PI*34;
+ $('tiles').innerHTML='<div class="tile lime"><svg class="ring" viewBox="0 0 84 84"><circle class="t" cx="42" cy="42" r="34" fill="none" stroke-width="9"/><circle class="f" id="rf" cx="42" cy="42" r="34" fill="none" stroke-width="9" transform="rotate(-90 42 42)" stroke-dasharray="'+C+'" stroke-dashoffset="'+C+'"/></svg><div><div class="k">Clean lines</div><div class="v">'+clean+'%</div><div class="d">'+flagged+' of '+R.segments+' lines flagged</div></div></div>'+
+  '<div class="tile dark"><div><div class="k">Blocking problems</div><div class="v">'+nb+'</div><div class="d">'+kinds+(kinds===1?' kind':' kinds')+', each stops the load</div></div></div>'+
+  '<div class="tile white"><div><div class="k">Warnings</div><div class="v">'+nw+'</div><div class="d">worth confirming with the plan</div></div></div>';
+ requestAnimationFrame(()=>{const rf=$('rf');if(rf)rf.style.strokeDashoffset=C*(1-clean/100)});
+ $('dn').textContent=curName;$('ds').textContent=({'837':'837 professional claims','834':'834 benefit enrollment','claims':'Claims table','enrollment':'Enrollment table'})[R.kind]||R.label;
+ // fixes
+ const f=$('fixes');
+ if(!R.groups.length)f.innerHTML='<div class="allgood">Every check passed.</div>';
+ else f.innerHTML=R.groups.map((g,i)=>'<button class="fixrow" data-s="'+(g.examples[0].seg||'')+'"><span class="chip '+SEV[g.sev]+'">'+g.count+'</span><span><span class="ft">'+esc(g.title)+'</span><span class="fh" style="display:block">Ask them to '+esc(g.fix)+'</span></span></button>').join('');
+ f.querySelectorAll('.fixrow').forEach(b=>b.onclick=()=>jump(+b.dataset.s));
+ $('msg').value=j.polished||j.draft;
+ drawLines(true);
+}
+function drawLines(animate){
+ const R=cur.result,only=$('only').checked;const by={};
+ R.issues.forEach(i=>{if(i.seg)(by[i.seg]=by[i.seg]||[]).push(i)});
+ const el=$('lines');let h='',skipped=0,from=0,order=['blocker','warning','info'];
+ const flushGap=(to)=>{if(skipped){h+='<div class="gap">'+skipped+' unflagged line'+(skipped>1?'s':'')+' hidden</div>';skipped=0}};
+ R.lines.forEach((t,k)=>{
+  const n=k+1,is=by[n];
+  if(only&&!is){skipped++;return}
+  flushGap();
+  const sev=is?order.find(o=>is.some(i=>i.sev===o)):'';
+  const dl=R.delim||'*',vis=dl==='\t'?'→':dl,parts=t.split(dl),x12=R.format==='x12';const body=x12?'<span class="id">'+esc(parts[0])+'</span>'+(parts.length>1?'<span class="sep">*</span>':'')+parts.slice(1).map(esc).join('<span class="sep">*</span>')+'<span class="end">~</span>':parts.map(esc).join('<span class="sep">'+esc(vis)+'</span>');
+  h+='<div class="ln'+(is?' '+SEV[sev]:' dim')+'" id="L'+n+'"><span class="n">'+n+'</span><span class="c">'+body+'</span></div>';
+  if(is)is.forEach(i=>{h+='<div class="note '+SEV[i.sev]+'"><b>'+esc(i.title)+'.</b> '+esc(i.detail)+'<span class="fx">Fix: '+esc(cur.result.groups.find(g=>g.code===i.code).fix)+'</span></div>'});
+ });
+ flushGap();
+ if(R.segments>R.lines.length)h+='<div class="gap">Showing the first '+R.lines.length+' of '+R.segments+' lines</div>';
+ el.innerHTML=h;
+ requestAnimationFrame(()=>{let d=0;el.querySelectorAll('.ln.bad,.ln.warn,.ln.info').forEach(x=>{if(animate)setTimeout(()=>x.classList.add('sweep'),90+d*70);else x.classList.add('sweep');d++})});
+}
+function jump(n){if(!n)return;if($('only').checked===false&&!document.getElementById('L'+n)){return}
+ const t=document.getElementById('L'+n);if(!t)return;const box=$('lines');box.scrollTo({top:t.offsetTop-box.offsetTop-80,behavior:'smooth'});t.classList.remove('flash');void t.offsetWidth;t.classList.add('flash');
+ if(window.innerWidth<=1020)box.scrollIntoView({behavior:'smooth',block:'start'})}
+$('only').onchange=()=>drawLines(false);
+$('again').onclick=()=>{$('res').style.display='none';$('start').style.display='block';window.scrollTo(0,0)};
+$('pick').onclick=()=>$('file').click();
+$('file').onchange=e=>readFile(e.target.files[0]);
+function readFile(f){if(!f)return;const r=new FileReader();r.onload=()=>analyze(r.result,f.name);r.readAsText(f)}
+const drop=$('drop');['dragover','dragenter'].forEach(e=>document.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('on')}));['dragleave','drop'].forEach(e=>document.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('on')}));
+document.addEventListener('drop',ev=>readFile(ev.dataTransfer.files[0]));
+$('run').onclick=()=>{const t=$('txt').value.trim();if(t)analyze(t,'pasted text')};
+async function sample(n){const t=await (await fetch('/samples/'+n)).text();analyze(t,n)}
+$('s1').onclick=()=>sample('sample-837-flawed.x12');$('s2').onclick=()=>sample('sample-834-flawed.x12');$('s3').onclick=()=>sample('sample-837-clean.x12');$('s4').onclick=()=>sample('sample-claims-messy.csv');$('s5').onclick=()=>sample('sample-enrollment.psv');
+$('plan').addEventListener('change',()=>{if(curText)analyze(curText,curName)});
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText($('msg').value);$('copy').textContent='Copied'}catch(e){$('msg').select();$('copy').textContent='Press copy keys'}setTimeout(()=>$('copy').textContent='Copy note',1600)};
+$('dl').onclick=()=>{const R=cur.result;const md='# Intake check: '+curName+'\n\n'+(R.ready?'Ready to load.':'Not ready, '+R.blockers+' blocking problems.')+'\n\n'+R.groups.map(g=>'- ['+g.sev+'] '+g.title+' ('+g.count+'): '+g.fix).join('\n')+'\n\n---\n\n'+$('msg').value;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));a.download='intake-report.md';a.click()};
+</script></body></html>

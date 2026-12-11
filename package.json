@@ -1,0 +1,8 @@
+{
+  "name": "edi-intake",
+  "version": "0.1.0",
+  "description": "Checks a health plan's X12 837 claims and 834 enrollment files and writes the fix list for the plan's data team",
+  "type": "commonjs",
+  "scripts": { "start": "node server.js", "test": "node test/run.js", "samples": "node samples/generate.js" },
+  "license": "MIT"
+}
