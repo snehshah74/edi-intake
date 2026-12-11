@@ -284,22 +284,22 @@ function check(text, c, today) {
     if (r.f.length !== hdr.length) { c.add('ROW_SHAPE', r.line, 'This row has ' + r.f.length + ' fields but the header has ' + hdr.length + '. A comma or quote may be unescaped.'); continue; }
     const mid = get(r, 'member_id'); if (!mid) c.add('MEMBER_MISSING', r.line, 'Row has no member ID.'); else members.add(mid);
     if (has('dob')) { const v = get(r, 'dob'); if (!v) c.add('DOB_MISSING', r.line, 'Member ' + (mid || '(no id)') + ' has no date of birth.'); else dateCol(r, 'dob', 'Birth date'); }
-    if (has('gender')) { const g = get(r, 'gender').toUpperCase(); if (g && !['M', 'F', 'U', 'MALE', 'FEMALE', 'UNKNOWN', 'X', 'O'].includes(g)) c.add('GENDER_BAD', r.line, 'Gender "' + get(r, 'gender') + '".'); }
+    if (has('gender')) { const g = get(r, 'gender').toUpperCase(); if (g && !['M', 'F', 'U', 'MALE', 'FEMALE', 'UNKNOWN', 'X', 'O'].includes(g)) c.add('GENDER_BAD', r.line, 'Sex value "' + get(r, 'gender') + '".'); }
     if (claims) {
       const cid = get(r, 'claim_id'); if (!cid && has('claim_id')) c.add('CLAIM_ID_MISSING', r.line, 'Row has no claim ID.');
       const sd = dateCol(r, 'service_date', 'Service date'); if (sd) svc.push(sd);
       const pd = dateCol(r, 'paid_date', 'Paid date'); if (sd && pd && pd < sd) c.add('DATE_ORDER', r.line, 'Claim ' + cid + ' was paid (' + iso(pd) + ') before service (' + iso(sd) + ').');
       if (has('dx_code')) { const raw = get(r, 'dx_code'); if (!raw) c.add('DX_MISSING', r.line, 'Claim ' + cid + ' has no diagnosis.'); else { const dx = raw.replace(/\./g, '').toUpperCase(); if (/^\d/.test(dx)) c.add('DX_BAD', r.line, 'Claim ' + cid + ' diagnosis "' + raw + '" looks like an older ICD-9 code.'); else if (!icd10(dx)) c.add('DX_BAD', r.line, 'Claim ' + cid + ' diagnosis "' + raw + '" is not valid ICD-10.'); } }
       if (has('proc_code')) { const pc = get(r, 'proc_code'); if (pc && !/^[A-Z0-9]{5}$/i.test(pc.replace(/-.*/, ''))) c.add('PROC_BAD', r.line, 'Claim ' + cid + ' procedure "' + pc + '" is not a 5-character code.'); else if (!pc) c.add('PROC_BAD', r.line, 'Claim ' + cid + ' has no procedure code.'); }
-      ['billed_amt', 'allowed_amt', 'paid_amt'].forEach(k => { if (!has(k)) return; const v = get(r, k); if (v === '') return; const n = money(v); if (isNaN(n)) c.add('AMOUNT_BAD', r.line, k.replace('_', ' ') + ' "' + v + '" is not a number.'); else if (n < 0) c.add('AMOUNT_BAD', r.line, 'Claim ' + cid + ' has a negative ' + k.replace('_', ' ') + ' (' + v + ').'); });
+      ['billed_amt', 'allowed_amt', 'paid_amt'].forEach(k => { if (!has(k)) return; const v = get(r, k); if (v === '') return; const n = money(v); if (isNaN(n)) c.add('AMOUNT_BAD', r.line, ({billed_amt:'charge amount',allowed_amt:'allowed amount',paid_amt:'paid amount'})[k] + ' "' + v + '" is not a number.'); else if (n < 0) c.add('AMOUNT_BAD', r.line, 'Claim ' + cid + ' has a negative ' + ({billed_amt:'charge amount',allowed_amt:'allowed amount',paid_amt:'paid amount'})[k] + ' (' + v + ').'); });
       if (has('provider_npi')) { const n = get(r, 'provider_npi'); if (n && !npiValid(n)) c.add('NPI_BAD', r.line, 'Provider NPI "' + n + '" is not a valid NPI.'); }
-      if (cid) { const key = [cid, get(r, 'proc_code'), get(r, 'service_date'), get(r, 'dx_code'), get(r, 'paid_amt')].join('|'); if (seen.has(key)) c.add('CLAIM_DUP', r.line, 'Same line as row ' + seen.get(key) + ' (claim ' + cid + ', same procedure, date and amount).'); else seen.set(key, r.line); }
+      if (cid) { const key = [cid, get(r, 'proc_code'), get(r, 'service_date'), get(r, 'dx_code'), get(r, 'paid_amt')].join('|'); if (seen.has(key)) c.add('CLAIM_DUP', r.line, 'Same as line ' + seen.get(key) + ' (claim ' + cid + ', same procedure, date and amount).'); else seen.set(key, r.line); }
     } else {
       const s = dateCol(r, 'coverage_start', 'Coverage start'); const e = dateCol(r, 'coverage_end', 'Coverage end');
       if (!get(r, 'coverage_start')) c.add('SEG_MISSING', r.line, 'Member ' + (mid || '(no id)') + ' has no coverage start date.');
       if (s && e && e < s) c.add('COV_ORDER', r.line, 'Member ' + mid + ' coverage ' + s + ' to ' + e + '.');
       if (has('plan_id') && !get(r, 'plan_id')) c.add('PLAN_MISSING', r.line, 'Member ' + (mid || '(no id)') + ' has no plan.');
-      if (mid && s) { const key = mid + '|' + get(r, 'plan_id'); const l = cov.get(key) || []; const ee = e || '99991231'; const o = l.find(x => x.s <= ee && s <= x.e); if (o) c.add('MEMBER_DUP', r.line, 'Member ' + mid + ' overlaps coverage on row ' + o.line + '.'); l.push({ s, e: ee, line: r.line }); cov.set(key, l); }
+      if (mid && s) { const key = mid + '|' + get(r, 'plan_id'); const l = cov.get(key) || []; const ee = e || '99991231'; const o = l.find(x => x.s <= ee && s <= x.e); if (o) c.add('MEMBER_DUP', r.line, 'Member ' + mid + ' overlaps coverage on line ' + o.line + '.'); l.push({ s, e: ee, line: r.line }); cov.set(key, l); }
     }
   }
   Object.keys(fmts).forEach(k => { const f = Object.keys(fmts[k]); if (f.length > 1) c.add('DATE_MIXED', hdrRec.line, 'Column "' + hdr[col[k]] + '" mixes date formats: ' + f.map(x => x + ' (' + fmts[k][x] + ')').join(', ') + '.'); });
@@ -327,7 +327,7 @@ const CATALOG = {
   DATE_BAD:      { sev: 'blocker', title: 'Date is not a real date', fix: 'send valid dates in one consistent format, such as YYYY-MM-DD (CCYYMMDD in X12 files)', fixT: 'send valid dates in one consistent format, such as YYYY-MM-DD' },
   DATE_FUTURE:   { sev: 'warning', title: 'Date is in the future', fix: 'check the date fields and the extract date' },
   DOB_MISSING:   { sev: 'warning', title: 'Date of birth missing', fix: 'populate DMG02 for every subscriber', fixT: 'fill in the date of birth for every member' },
-  GENDER_BAD:    { sev: 'info', title: 'Gender code is not M, F or U', fix: 'use M, F or U in DMG03', fixT: 'use M, F or U in the sex column' },
+  GENDER_BAD:    { sev: 'info', title: 'Sex code is not M, F or U', fix: 'use M, F or U in DMG03', fixT: 'use M, F or U in the sex column' },
   PROC_BAD:      { sev: 'blocker', title: 'Procedure code is not 5 characters', fix: 'send HCPCS/CPT codes as HC:XXXXX', fixT: 'send procedure codes as 5 characters, such as 99213' },
   AMOUNT_BAD:    { sev: 'warning', title: 'Amount is negative or not a number', fix: 'tell us how reversals are sent, or use claim frequency code 8 for voids', fixT: 'tell us how reversals are sent, such as negative amounts or a void flag' },
   COV_ORDER:     { sev: 'blocker', title: 'Coverage ends before it starts', fix: 'check the coverage begin and end dates' },
